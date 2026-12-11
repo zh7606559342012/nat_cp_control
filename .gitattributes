@@ -1,0 +1,5 @@
+# 脚本必须 LF 换行：CRLF 会导致 Linux 上 "/bin/bash^M: bad interpreter"。
+# 即使克隆机 git 开了 core.autocrlf，checkout 时也强制 LF。
+* text=auto eol=lf
+*.sh text eol=lf
+main/scripts/controlctl text eol=lf

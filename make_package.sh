@@ -77,6 +77,13 @@ package_all() {
     cp "${CURRENT_PATH}/README.md" "${PKG_PATHNAME}/"
     chmod +x "${PKG_PATHNAME}/install.sh" "${PKG_PATHNAME}/upgrade.sh"
 
+    # 兜底清洗：源文件若被 Windows 工具转成 CRLF，包内脚本一律剥掉行尾 CR，
+    # 否则目标机执行报 "/bin/bash^M: bad interpreter"。同时保证可执行位。
+    for f in "${PKG_PATHNAME}/install.sh" "${PKG_PATHNAME}/upgrade.sh" "${PKG_PATHNAME}/scripts/"*; do
+        sed -i 's/\r$//' "$f"
+        chmod +x "$f"
+    done
+
     tar -czf "${BINARY_FILENAME}" "${PKG_PATHNAME}"
     echo "package built: ${CURRENT_PATH}/${BINARY_FILENAME}"
 }

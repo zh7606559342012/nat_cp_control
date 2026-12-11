@@ -38,9 +38,26 @@ nat_cp_control/
 ## 编译打包（构建机）
 
 ```bash
-./initial_compile.sh        # 需 Go >= 1.22
-./make_package.sh v0.1      # 产物 fagw-control_setup_v0.1.tar.gz
+git clone https://github.com/zh7606559342012/nat_cp_control.git
+cd nat_cp_control
+chmod +x *.sh main/scripts/*   # 快照推送不保留可执行位，克隆后先补上
+./initial_compile.sh           # 需 Go >= 1.22
+./make_package.sh v0.1         # 产物 fagw-control_setup_v0.1.tar.gz
 ```
+
+若报 `Permission denied`，就是少了上面 `chmod +x` 一步。
+若报 `/bin/bash^M: bad interpreter`，说明脚本被转成了 Windows 换行（CRLF），
+先转回 Unix 换行再执行（仓库已带 `.gitattributes` 强制 LF，正常克隆不会出现）：
+
+```bash
+dos2unix *.sh main/scripts/*
+# 没有 dos2unix 时用 sed 代替：
+sed -i 's/\r$//' *.sh main/scripts/*
+chmod +x *.sh main/scripts/*
+```
+
+打包时 `make_package.sh` 还会自动清洗包内脚本的 CRLF 并补可执行位，
+所以只要打包这步能跑，安装包里的脚本一定是干净的。
 
 静态编译（CGO_ENABLED=0），目标机无需安装任何运行时库。
 
