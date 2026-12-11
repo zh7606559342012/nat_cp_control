@@ -1,0 +1,7 @@
+# 构建产物
+main/control
+fagw-control_setup_*/
+*.tar.gz
+
+# 本地日志
+*.log

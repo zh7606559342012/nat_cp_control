@@ -1,0 +1,92 @@
+# nat_cp_control
+
+融合接入网关控制服务（最小框架版）。Go + Gin，框架、目录与运维脚本
+仿 [nat_cp](https://github.com/zh7606559342012/nat_cp)，目标机 Ubuntu 22.04，
+systemd 管理，日志写文件。
+
+当前接口：
+
+| 方法 | 路径      | 说明         |
+| ---- | --------- | ------------ |
+| GET  | `/hello`  | hello world  |
+| GET  | `/health` | 健康检查     |
+
+## 目录结构
+
+```
+nat_cp_control/
+├── install.sh              # 安装（需 root，解压安装包后执行）
+├── upgrade.sh              # 升级（--no-start 只替换不重启）
+├── make_package.sh         # 打包：./make_package.sh v0.1
+├── initial_compile.sh      # 检查 Go 工具链并设置模块代理
+├── go.mod / go.sum
+└── main/
+    ├── main.go             # 入口：配置 → 日志 → modules
+    ├── conf/
+    │   ├── config.go       # YAML 配置加载与默认值
+    │   ├── logger.go       # 全局 logrus 日志（写文件）
+    │   └── control.yaml    # 配置示例
+    ├── modules/
+    │   └── modules.go      # 启动编排与优雅退出
+    ├── server/
+    │   └── server.go       # Gin 引擎与路由
+    └── scripts/
+        ├── controlctl      # 启停/status 统一入口
+        └── start_all.sh / stop_all.sh / status_all.sh
+```
+
+## 编译打包（构建机）
+
+```bash
+./initial_compile.sh        # 需 Go >= 1.22
+./make_package.sh v0.1      # 产物 fagw-control_setup_v0.1.tar.gz
+```
+
+静态编译（CGO_ENABLED=0），目标机无需安装任何运行时库。
+
+## 安装（目标机 Ubuntu 22.04，需 root）
+
+```bash
+tar xzf fagw-control_setup_v0.1.tar.gz
+cd fagw-control_setup_v0.1
+./install.sh
+```
+
+安装效果：
+
+- 程序：`/opt/fagw/fagw-control/bin/control`
+- 配置：`/opt/fagw/fagw-control/bin/conf/control.yaml`（已有配置不覆盖）
+- systemd 服务：`fagw-control`（开机自启，崩溃自动拉起）
+- 日志：`/var/log/fagw-control/control.log`（logrotate 每日轮转）
+- 快捷命令：`controlctl {start|stop|restart|status}`
+
+验证：
+
+```bash
+curl http://127.0.0.1:10002/hello
+# {"message":"hello world"}
+systemctl status fagw-control
+tail -f /var/log/fagw-control/control.log
+```
+
+## 配置
+
+`control.yaml` 三项：
+
+```yaml
+listen: 0.0.0.0:10002                          # HTTP 监听地址
+logLevel: info                                 # debug / info / warn / error
+logPath: /var/log/fagw-control/control.log     # 日志文件
+```
+
+改完配置 `controlctl restart` 生效。
+
+## 本地开发运行
+
+```bash
+go run ./main -config main/conf/control.yaml
+# 另开终端：curl http://127.0.0.1:10002/hello
+```
+
+注意示例配置的 logPath 在 `/var/log` 下，普通用户无权限时日志自动
+回退到 stderr，不影响启动；本地调试可把 logPath 改到当前目录。

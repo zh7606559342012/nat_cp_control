@@ -1,0 +1,5 @@
+# Fusion Access GW Control 配置示例
+# 生产部署时请按实际环境修改。
+listen: 0.0.0.0:10002
+logLevel: info
+logPath: /var/log/fagw-control/control.log
