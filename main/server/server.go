@@ -11,8 +11,9 @@ import (
 
 // NewEngine 构建 Gin 引擎并注册路由。
 // GET /hello、GET /health 为最小接口；
-// GET /api/bs/count、GET /api/bs/anomaly 把网页查询转发到
-// bs_network agent（bsAgentURL），分别查基站总数与最新异常分数。
+// GET/POST /api/bs/count、/api/bs/anomaly 把网页查询转发到
+// bs_network agent：POST 时 body 带 ips 数组（一个或多个网关 IP），
+// anomaly 另带 page/page_size 分页；GET 不带 body 时查配置的默认 agent。
 func NewEngine(bsAgentURL string) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
@@ -29,8 +30,10 @@ func NewEngine(bsAgentURL string) *gin.Engine {
 			"status": "ok",
 		})
 	})
-	r.GET("/api/bs/count", forwardBsQuery(bsAgentURL, "/monitor_agent/v1/gnb/count"))
-	r.GET("/api/bs/anomaly", forwardBsQuery(bsAgentURL, "/monitor_agent/v1/gnb/anomaly"))
+	r.GET("/api/bs/count", bsCountHandler(bsAgentURL))
+	r.POST("/api/bs/count", bsCountHandler(bsAgentURL))
+	r.GET("/api/bs/anomaly", bsAnomalyHandler(bsAgentURL))
+	r.POST("/api/bs/anomaly", bsAnomalyHandler(bsAgentURL))
 	return r
 }
 

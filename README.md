@@ -10,11 +10,13 @@ systemd 管理，日志写文件。
 | ---- | --------- | ------------ |
 | GET  | `/hello`  | hello world  |
 | GET  | `/health` | 健康检查     |
-| GET  | `/api/bs/count`   | 基站总数，转发 bs_network agent `/monitor_agent/v1/gnb/count` |
-| GET  | `/api/bs/anomaly` | 最新异常分数（基站 id/ip/分数/时间），转发 agent `/monitor_agent/v1/gnb/anomaly` |
+| GET/POST | `/api/bs/count`   | 基站总数，POST body `{"ips":[...]}` 查一个或多个网关，转发各 agent `/monitor_agent/v1/gnb/count` 并汇总 |
+| GET/POST | `/api/bs/anomaly` | 最新异常分数（基站 id/ip/分数/时间），POST body `{"ips":[...],"page":1,"page_size":10}`，多网关合并按分数降序分页 |
 
 bs_network agent 地址在 `control.yaml` 的 `bsAgentURL` 配置
-（默认 `http://127.0.0.1:20000`）；agent 不通时接口返回 502。
+（默认 `http://127.0.0.1:20000`，其端口作为各网关 agent 的默认端口）；
+GET 不带 body 时查默认 agent；某个网关不通时其余照常返回、失败的列在
+`errors` 里，全部不通返回 502。
 
 ## 目录结构
 
