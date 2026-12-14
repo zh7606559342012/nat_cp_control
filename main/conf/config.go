@@ -5,6 +5,7 @@ package conf
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 )
@@ -14,6 +15,10 @@ type Config struct {
 	Listen   string `yaml:"listen"`   // HTTP 监听地址，如 0.0.0.0:10002
 	LogLevel string `yaml:"logLevel"` // debug / info / warn / error
 	LogPath  string `yaml:"logPath"`  // 程序日志文件，默认 /var/log/fagw-control/control.log；为空则只写 stderr
+	// BsAgentURL 是 bs_network agent 的 HTTP 地址（默认本机 20000 端口）。
+	// 网页的基站数量/异常分数查询由 Control 转发到 agent 的
+	// /monitor_agent/v1/gnb/count 与 /monitor_agent/v1/gnb/anomaly。
+	BsAgentURL string `yaml:"bsAgentURL"`
 }
 
 // Load 读 YAML 配置文件并补默认值。
@@ -40,4 +45,8 @@ func (c *Config) applyDefaults() {
 	if c.LogPath == "" {
 		c.LogPath = "/var/log/fagw-control/control.log"
 	}
+	if c.BsAgentURL == "" {
+		c.BsAgentURL = "http://127.0.0.1:20000"
+	}
+	c.BsAgentURL = strings.TrimRight(c.BsAgentURL, "/")
 }

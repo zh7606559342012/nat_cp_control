@@ -20,7 +20,7 @@ func Run(ctx context.Context, cfg *conf.Config) error {
 
 	srv := &http.Server{
 		Addr:    cfg.Listen,
-		Handler: server.NewEngine(),
+		Handler: server.NewEngine(cfg.BsAgentURL),
 	}
 
 	errCh := make(chan error, 1)

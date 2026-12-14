@@ -10,6 +10,11 @@ systemd 管理，日志写文件。
 | ---- | --------- | ------------ |
 | GET  | `/hello`  | hello world  |
 | GET  | `/health` | 健康检查     |
+| GET  | `/api/bs/count`   | 基站总数，转发 bs_network agent `/monitor_agent/v1/gnb/count` |
+| GET  | `/api/bs/anomaly` | 最新异常分数（基站 id/ip/分数/时间），转发 agent `/monitor_agent/v1/gnb/anomaly` |
+
+bs_network agent 地址在 `control.yaml` 的 `bsAgentURL` 配置
+（默认 `http://127.0.0.1:20000`）；agent 不通时接口返回 502。
 
 ## 目录结构
 

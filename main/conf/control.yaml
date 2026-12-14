@@ -3,3 +3,5 @@
 listen: 0.0.0.0:10002
 logLevel: info
 logPath: /var/log/fagw-control/control.log
+# bs_network agent 地址：网页基站数量/异常分数查询转发到这里
+bsAgentURL: http://127.0.0.1:20000

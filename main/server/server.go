@@ -10,8 +10,10 @@ import (
 )
 
 // NewEngine 构建 Gin 引擎并注册路由。
-// 当前只有最小接口：GET /hello 与 GET /health，后续业务接口在此扩展。
-func NewEngine() *gin.Engine {
+// GET /hello、GET /health 为最小接口；
+// GET /api/bs/count、GET /api/bs/anomaly 把网页查询转发到
+// bs_network agent（bsAgentURL），分别查基站总数与最新异常分数。
+func NewEngine(bsAgentURL string) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery())
@@ -27,6 +29,8 @@ func NewEngine() *gin.Engine {
 			"status": "ok",
 		})
 	})
+	r.GET("/api/bs/count", forwardBsQuery(bsAgentURL, "/monitor_agent/v1/gnb/count"))
+	r.GET("/api/bs/anomaly", forwardBsQuery(bsAgentURL, "/monitor_agent/v1/gnb/anomaly"))
 	return r
 }
 
