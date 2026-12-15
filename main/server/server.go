@@ -10,11 +10,11 @@ import (
 )
 
 // NewEngine 构建 Gin 引擎并注册路由。
-// GET /hello、GET /health 为最小接口；
+// GET /version 返回当前运行程序的编译版本。
 // GET/POST /api/bs/count、/api/bs/anomaly 把网页查询转发到
 // bs_network agent：POST 时 body 带 ips 数组（一个或多个网关 IP），
 // anomaly 另带 page/page_size 分页；GET 不带 body 时查配置的默认 agent。
-func NewEngine(bsAgentURL string) *gin.Engine {
+func NewEngine(bsAgentURL, version string) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(gin.Recovery())
@@ -29,6 +29,9 @@ func NewEngine(bsAgentURL string) *gin.Engine {
 		c.JSON(http.StatusOK, gin.H{
 			"status": "ok",
 		})
+	})
+	r.GET("/version", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"version": version})
 	})
 	r.GET("/api/bs/count", bsCountHandler(bsAgentURL))
 	r.POST("/api/bs/count", bsCountHandler(bsAgentURL))

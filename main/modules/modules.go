@@ -15,12 +15,12 @@ import (
 
 // Run 启动 HTTP 服务并阻塞到 ctx 取消（SIGINT/SIGTERM），
 // 退出时优雅关闭，不丢正在处理的请求。
-func Run(ctx context.Context, cfg *conf.Config) error {
+func Run(ctx context.Context, cfg *conf.Config, version string) error {
 	log := logrus.WithField("module", "modules")
 
 	srv := &http.Server{
 		Addr:    cfg.Listen,
-		Handler: server.NewEngine(cfg.BsAgentURL),
+		Handler: server.NewEngine(cfg.BsAgentURL, version),
 	}
 
 	errCh := make(chan error, 1)

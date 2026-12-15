@@ -35,7 +35,7 @@ func main() {
 	conf.InitLogger(cfg.LogLevel, cfg.LogPath)
 	logrus.WithField("version", Version).Info("natcp-control starting")
 
-	if err := modules.Run(ctx, cfg); err != nil && !errors.Is(err, context.Canceled) {
+	if err := modules.Run(ctx, cfg, Version); err != nil && !errors.Is(err, context.Canceled) {
 		logrus.WithError(err).Fatal("control exited with error")
 		os.Exit(1)
 	}

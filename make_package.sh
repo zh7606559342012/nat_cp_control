@@ -67,7 +67,7 @@ package_all() {
     chmod +x "${PKG_PATHNAME}/bin/control"
     # conf（安装时若已有配置则不覆盖，见 install.sh）
     cp "${CURRENT_PATH}/main/conf/control.yaml" "${PKG_PATHNAME}/bin/conf/"
-    echo "${VERSION}" > "${PKG_PATHNAME}/bin/conf/control_version.txt"
+    printf '%s\n' "${VERSION}" > "${PKG_PATHNAME}/bin/conf/control_version.txt"
     # scripts（源自 main/scripts，与 nat_cp 的 main/scripts 对应）
     cp "${CURRENT_PATH}/main/scripts/"* "${PKG_PATHNAME}/scripts/"
     chmod +x "${PKG_PATHNAME}/scripts/"*

@@ -10,6 +10,7 @@ systemd 管理，日志写文件。
 | ---- | --------- | ------------ |
 | GET  | `/hello`  | hello world  |
 | GET  | `/health` | 健康检查     |
+| GET  | `/version` | 查询运行中的程序版本，返回 `{"version":"v0.1"}` |
 | GET/POST | `/api/bs/count`   | 基站总数，POST body `{"ips":[...]}` 查一个或多个网关，转发各 agent `/monitor_agent/v1/gnb/count` 并汇总 |
 | GET/POST | `/api/bs/anomaly` | 最新异常分数（基站 id/ip/分数/时间），POST body `{"ips":[...],"page":1,"page_size":10}`，多网关合并按分数降序分页 |
 
@@ -80,6 +81,7 @@ cd fagw-control_setup_v0.1
 
 - 程序：`/opt/fagw/fagw-control/bin/control`
 - 配置：`/opt/fagw/fagw-control/bin/conf/control.yaml`（已有配置不覆盖）
+- 版本文件 `/opt/fagw/fagw-control/bin/conf/control_version.txt` 在安装和升级时随程序更新。包内版本文件缺失或为空时，脚本会在停服前退出。
 - systemd 服务：`fagw-control`（开机自启，崩溃自动拉起）
 - 日志：`/var/log/fagw-control/control.log`（logrotate 每日轮转）
 - 快捷命令：`controlctl {start|stop|restart|status}`
@@ -89,6 +91,10 @@ cd fagw-control_setup_v0.1
 ```bash
 curl http://127.0.0.1:10002/hello
 # {"message":"hello world"}
+curl http://127.0.0.1:10002/version
+# {"version":"v0.1"}
+cat /opt/fagw/fagw-control/bin/conf/control_version.txt
+# v0.1
 systemctl status fagw-control
 tail -f /var/log/fagw-control/control.log
 ```

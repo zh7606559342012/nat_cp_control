@@ -22,6 +22,7 @@ CUR_PATH="$(dirname "$(readlink -f "$0")")"
 CONTROL_ROOT="/opt/fagw/fagw-control"
 CONTROL_BIN="${CONTROL_ROOT}/bin"
 CONTROL_CONF_DIR="${CONTROL_BIN}/conf"
+VERSION_FILE="${CUR_PATH}/bin/conf/control_version.txt"
 LOG_PATH="/var/log/fagw-control"
 CONF_BACKUP="/home/fagw-control_conf"
 SERVICE_NAME="fagw-control"
@@ -33,6 +34,7 @@ die() {
 
 [ "$(id -u)" = "0" ] || die "install.sh must run as root"
 [ -f "${CUR_PATH}/bin/control" ] || die "bin/control not found, run inside the extracted package dir"
+[[ -f "$VERSION_FILE" && $(<"$VERSION_FILE") =~ [^[:space:]] ]] || die "control_version.txt missing or empty"
 
 env_check() {
     # 停掉旧服务（若存在），避免替换二进制时进程还在跑
@@ -59,9 +61,8 @@ install_control() {
         cp -f "${CUR_PATH}/bin/conf/control.yaml" "${CONTROL_CONF_DIR}/"
         echo "installed example config, edit it before starting: ${CONTROL_CONF_DIR}/control.yaml"
     fi
-    if [ -f "${CUR_PATH}/bin/conf/control_version.txt" ]; then
-        cp -f "${CUR_PATH}/bin/conf/control_version.txt" "${CONTROL_CONF_DIR}/"
-    fi
+    # 安装和升级都使用新包的版本号，只保留原有的 control.yaml。
+    cp -f "$VERSION_FILE" "${CONTROL_CONF_DIR}/"
     mkdir -p "${CONTROL_ROOT}/scripts"
     cp -f "${CUR_PATH}/scripts/"* "${CONTROL_ROOT}/scripts/"
     chmod +x "${CONTROL_ROOT}/scripts/"*

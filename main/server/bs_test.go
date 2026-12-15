@@ -38,7 +38,7 @@ func TestBsCountMultiIP(t *testing.T) {
 	defer a1.Close()
 	a2 := mockAgent(t, 5, `[]`)
 	defer a2.Close()
-	engine := NewEngine("http://127.0.0.1:20000")
+	engine := NewEngine("http://127.0.0.1:20000", "dev")
 
 	body := fmt.Sprintf(`{"ips":[%q,%q,"127.0.0.1:1"]}`, a1.URL, a2.URL)
 	rec := postJSON(t, engine, "/api/bs/count", body)
@@ -68,7 +68,7 @@ func TestBsAnomalyMultiIPPagination(t *testing.T) {
 	defer a1.Close()
 	a2 := mockAgent(t, 0, `[{"station_id":3,"ip":"10.0.1.1","score":80.0,"date":"2026-12-13"}]`)
 	defer a2.Close()
-	engine := NewEngine("http://127.0.0.1:20000")
+	engine := NewEngine("http://127.0.0.1:20000", "dev")
 
 	// 合并后按分数降序 100/80/40，每页 2 条：第1页 100,80；第2页 40
 	for page, want := range map[int][]int{1: {1, 3}, 2: {2}} {
@@ -104,7 +104,7 @@ func TestBsAnomalyMultiIPPagination(t *testing.T) {
 func TestBsCountDefaultAgentGET(t *testing.T) {
 	agent := mockAgent(t, 7, `[]`)
 	defer agent.Close()
-	engine := NewEngine(agent.URL)
+	engine := NewEngine(agent.URL, "dev")
 	rec := httptest.NewRecorder()
 	engine.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/bs/count", nil))
 	if rec.Code != http.StatusOK {
@@ -124,7 +124,7 @@ func TestBsCountDefaultAgentGET(t *testing.T) {
 }
 
 func TestBsAllAgentsDown(t *testing.T) {
-	engine := NewEngine("http://127.0.0.1:20000")
+	engine := NewEngine("http://127.0.0.1:20000", "dev")
 	rec := postJSON(t, engine, "/api/bs/count", `{"ips":["127.0.0.1:1"]}`)
 	if rec.Code != http.StatusBadGateway {
 		t.Fatalf("status = %d, want 502, body = %s", rec.Code, rec.Body.String())
